@@ -1,0 +1,157 @@
+PYTHON 3.15 - NEW FEATURES
+=========================
+
+Python 3.15.0 was released on October 9, 2026. This is a summary of notable
+changes compared with Python 3.14, based on the official release notes.
+
+
+LANGUAGE AND BUILT-IN FEATURES
+------------------------------
+
+1. Explicit lazy imports (PEP 810)
+   Use "lazy import" or "lazy from ... import ..." at module scope to postpone
+   loading an imported module until its name is first used. This can reduce
+   application startup work when some imported modules are not always needed.
+
+       lazy import json
+       data = json.loads('{"ok": true}')  # json loads when first used
+
+   Lazy imports are explicit by default. Python also provides options for
+   enabling lazy imports more broadly. Import errors may occur when the name is
+   first used rather than at the import statement.
+
+2. Immutable built-in frozendict (PEP 814)
+   "frozendict" is a read-only mapping. It preserves insertion order and can
+   be hashed when all of its keys and values are hashable. It is not a dict
+   subclass. The container is immutable, but values inside it are not
+   automatically made immutable.
+
+       settings = frozendict(theme="dark", font_size=12)
+       # settings["theme"] = "light"  # raises TypeError
+
+3. Built-in sentinel type (PEP 661)
+   Create clearly named, unique sentinel objects, useful when None is a valid
+   value and a function needs a distinct "not supplied" marker. Sentinel
+   objects preserve identity when copied and support typing and pickling
+   scenarios described in the documentation.
+
+       MISSING = sentinel("MISSING")
+
+4. Unpacking in comprehensions (PEP 798)
+   List, set, and dictionary comprehensions and generator expressions support
+   * and ** unpacking, making it simpler to combine iterables or mappings.
+
+       groups = [[1, 2], [3, 4]]
+       combined = [*group for group in groups]
+
+       records = [{"a": 1}, {"b": 2}]
+       combined_mapping = {**record for record in records}
+
+   These forms are also supported in asynchronous generator expressions.
+
+
+STANDARD LIBRARY AND STARTUP
+----------------------------
+
+5. Profiling package and Tachyon sampling profiler (PEP 799)
+   The new "profiling" package provides a more organized home for Python's
+   profiling tools. "profiling.sampling" (Tachyon) samples running program
+   stacks, including support for profiling existing processes. It offers
+   options for CPU, wall-clock, GIL, and exception-focused profiling, along
+   with thread-aware, async-aware, and several output modes.
+
+   "cProfile" remains available for compatibility. The older pure-Python
+   "profile" module is deprecated and is scheduled for removal in Python 3.17.
+
+6. Package startup configuration files (PEP 829)
+   Python's site initialization supports .start files containing package
+   entry points in the form "package.module:callable". These provide a more
+   auditable way to run package startup code. Executable "import" lines in
+   .pth files are deprecated; .pth path-extension lines are unchanged.
+
+7. UTF-8 as the default encoding (PEP 686)
+   Python now uses UTF-8 as its default text encoding. Code that reads or
+   writes files exchanged with systems using a different encoding should
+   continue to specify the encoding explicitly, for example:
+
+       open("data.txt", encoding="utf-8")
+
+8. More color and clearer errors
+   Python adds further colorized command-line output and improves a number of
+   error messages, making diagnostics easier to read and understand.
+
+
+PERFORMANCE AND NATIVE EXTENSIONS
+---------------------------------
+
+9. Improved experimental JIT compiler
+   The experimental Just-In-Time compiler has been significantly upgraded.
+   JIT availability and results depend on the build and platform; it is not a
+   guarantee that every Python installation or program will run faster.
+
+10. Frame pointers enabled by default (PEP 831)
+    Supported CPython builds now enable frame pointers by default. This helps
+    native profilers, debuggers, and observability tools unwind stacks across
+    Python and native code. Extension build systems should preserve Python's
+    compiler flags from sysconfig where appropriate.
+
+11. C API updates
+    C extension developers get a PyBytesWriter API for building bytes objects,
+    additional protections around interpreter finalization, and stable-ABI
+    improvements for free-threaded builds. Consult the C API documentation
+    before changing extension build or compatibility settings.
+
+
+TYPING UPDATES
+--------------
+
+12. TypedDict typed extra items (PEP 728)
+    TypedDict definitions can describe the types of additional, otherwise
+    unspecified keys.
+
+13. TypeForm (PEP 747)
+    Typing support is added for annotating values that represent Python type
+    forms.
+
+14. Disjoint bases in the type system (PEP 800)
+    The typing system gains support for describing disjoint type bases.
+    Check the typing documentation and type-checker support before using this
+    in a project.
+
+
+COMPATIBILITY REMINDER
+----------------------
+
+New syntax and built-ins such as "lazy import", "frozendict", and "sentinel"
+require Python 3.15. Projects supporting older Python versions should guard
+version-specific behavior or avoid that syntax. Test third-party dependencies
+and native extensions against Python 3.15 before upgrading production
+environments.
+
+
+OFFICIAL SOURCES
+----------------
+
+What's new in Python 3.15:
+https://docs.python.org/3.15/whatsnew/3.15.html
+
+Python 3.15.0 release page:
+https://www.python.org/downloads/release/python-3150/
+
+PEP 810 - Explicit lazy imports:
+https://peps.python.org/pep-0810/
+
+PEP 814 - Add frozendict built-in type:
+https://peps.python.org/pep-0814/
+
+PEP 661 - Add sentinel built-in type:
+https://peps.python.org/pep-0661/
+
+PEP 799 - A dedicated profiling package:
+https://peps.python.org/pep-0799/
+
+PEP 829 - Package startup configuration files:
+https://peps.python.org/pep-0829/
+
+PEP 831 - Frame pointers enabled by default:
+https://peps.python.org/pep-0831/
